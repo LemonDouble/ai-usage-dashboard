@@ -31,7 +31,7 @@ docker compose up -d --build
 # 이후 재실행
 docker compose up -d
 ```
-`http://localhost:3777` 에서 확인. `docker-compose.yaml`에서 `~/.claude`를 read-only로 마운트하며, `restart: always`로 WSL 재시작 시 자동으로 올라옵니다.
+`http://localhost:50000` 에서 확인. `docker-compose.yaml`에서 `~/.claude`를 read-only로 마운트하며, `restart: always`로 WSL 재시작 시 자동으로 올라옵니다.
 
 ### 로컬 개발
 
