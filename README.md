@@ -1,10 +1,10 @@
 <div align="center">
 
-# Claude Dashboard
+# AI Usage Dashboard
 
-**Claude Code 사용량 시각화 대시보드**
+**Claude Code 사용량과 AI CLI 사용 한도 대시보드**
 
-`~/.claude/projects/` 아래 JSONL 파일을 직접 파싱하여 대시보드 형태로 제공합니다..
+`~/.claude/projects/` 아래 JSONL 파일로 Claude Code 비용·토큰을 집계하고, Claude·Codex·Antigravity의 5시간·주간 한도를 함께 보여 줍니다.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -28,11 +28,11 @@
 
 ```bash
 pnpm install --frozen-lockfile && pnpm build
-systemctl --user link "$PWD/claude-dashboard.service"
-systemctl --user enable --now claude-dashboard
+systemctl --user link "$PWD/ai-usage-dashboard.service"
+systemctl --user enable --now ai-usage-dashboard
 ```
 
-`http://localhost:50000` 에서 확인합니다. 사용자 서비스라서 WSL 터미널을 열면 시작되고 모두 닫으면 함께 종료됩니다. 코드를 바꾼 뒤에는 `pnpm build && systemctl --user restart claude-dashboard`로 반영하고, 로그는 `journalctl --user -u claude-dashboard`로 봅니다.
+`http://localhost:50000` 에서 확인합니다. 사용자 서비스라서 WSL 터미널을 열면 시작되고 모두 닫으면 함께 종료됩니다. 코드를 바꾼 뒤에는 `pnpm build && systemctl --user restart ai-usage-dashboard`로 반영하고, 로그는 `journalctl --user -u ai-usage-dashboard`로 봅니다.
 
 ### 로컬 개발
 
@@ -123,3 +123,5 @@ CLAUDE_PATH=/path/to/.claude pnpm dev
 | `claude-dashboard-exchange-rate` | `1480` | USD→KRW 환율 |
 | `claude-dashboard-subscription-usd` | `200` | 월 구독료 (USD, 구독 가치 계산용) |
 | `claude-dashboard-unit-mode` | `kr` | 토큰 단위 (`kr`: 만/억, `en`: K/M) |
+
+키 이름은 저장된 설정을 유지하려고 이전 이름(`claude-dashboard`)을 그대로 씁니다.

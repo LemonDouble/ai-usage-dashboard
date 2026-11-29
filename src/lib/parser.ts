@@ -365,7 +365,7 @@ let _recordsVersion = 0;
 let _diskLoaded = false;
 let _inflight: Promise<ParsedRecord[]> | null = null;
 
-const CACHE_DIR = process.env.CACHE_DIR || path.join(os.tmpdir(), 'claude-dashboard-cache');
+const CACHE_DIR = process.env.CACHE_DIR || path.join(os.tmpdir(), 'ai-usage-dashboard-cache');
 const DISK_CACHE_FILE = path.join(CACHE_DIR, 'records.json');
 // 단가 테이블/레코드 스키마 변경 시 bump — 캐시된 totalCost/family/projectPath가 구버전으로 남는 것을 방지
 // v5: 응답 단위 dedup용 messageId/requestId/isSidechain 추가 + 1h 캐시 쓰기 단가 분리

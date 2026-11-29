@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Claude Dashboard",
-  description: "Claude Code usage analytics dashboard",
+  title: "AI Usage Dashboard",
+  description: "Claude Code usage and AI CLI rate limit dashboard",
 };
 
 export default function RootLayout({

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-const SAME_TAB_CHANGE_EVENT = 'claude-dashboard-storage-change';
+const SAME_TAB_CHANGE_EVENT = 'ai-usage-dashboard-storage-change';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('storage', onChange);

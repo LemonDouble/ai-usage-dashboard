@@ -11,7 +11,7 @@ const STARTUP_TIMEOUT_MS = 15_000;
 const STARTUP_QUIET_MS = 1_500;
 const TOTAL_TIMEOUT_MS = 45_000;
 const POLL_MS = 200;
-const LOG_FILE = path.join(os.tmpdir(), 'claude-dashboard-agy.log');
+const LOG_FILE = path.join(os.tmpdir(), 'ai-usage-dashboard-agy.log');
 
 const ANSI_PATTERN = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07|\x1b[()][A-Z0-9]/g;
 const SCREEN_COMPLETE_PATTERN = /CLAUDE AND GPT MODELS[\s\S]*Five Hour Limit Remaining[\s\S]*(Refreshes in|Quota available)/;

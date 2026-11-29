@@ -58,7 +58,7 @@ export const getCodexRateLimits = cachedSource(async () => {
   const response = await fetch(API_URL, {
     headers: {
       Accept: 'application/json',
-      'User-Agent': 'claude-dashboard/1.0',
+      'User-Agent': 'ai-usage-dashboard/1.0',
       Authorization: `Bearer ${auth.accessToken}`,
       'ChatGPT-Account-Id': auth.accountId,
     },

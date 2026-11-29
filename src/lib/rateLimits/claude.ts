@@ -54,7 +54,7 @@ async function fetchViaNode(token: string): Promise<Response> {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'claude-dashboard/1.0',
+        'User-Agent': 'ai-usage-dashboard/1.0',
         Authorization: `Bearer ${token}`,
         'anthropic-beta': 'oauth-2025-04-20',
       },
@@ -76,7 +76,7 @@ async function fetchViaCurl(token: string): Promise<{ ok: boolean; status: numbe
         '-w', '\n%{http_code}',
         API_URL,
         '-H', 'Accept: application/json',
-        '-H', 'User-Agent: claude-dashboard/1.0',
+        '-H', 'User-Agent: ai-usage-dashboard/1.0',
         '-H', `Authorization: Bearer ${token}`,
         '-H', 'anthropic-beta: oauth-2025-04-20',
       ],
