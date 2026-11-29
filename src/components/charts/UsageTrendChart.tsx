@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import useSWR from 'swr';
-import { BucketUsage, Granularity, BucketPeriod } from '@/types';
+import { BucketUsage, Granularity, BucketPeriod, Provider } from '@/types';
 import { formatCost } from '@/lib/format';
 import { useUnitMode } from '@/lib/unitMode';
 import { DS, modelColor } from '@/lib/chartPalette';
@@ -30,6 +30,7 @@ import {
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 interface Props {
+  provider: Provider;
   mode: 'cost' | 'tokens' | 'cumulative';
 }
 
@@ -40,13 +41,13 @@ const DELTA_LABELS: Record<Granularity, string> = {
   month: '해당 월',
 };
 
-export function UsageTrendChart({ mode }: Props) {
+export function UsageTrendChart({ provider, mode }: Props) {
   const { fmt } = useUnitMode();
   const [granularity, setGranularity] = useState<Granularity>('day');
   const [period, setPeriod] = useState<BucketPeriod>('30d');
 
   const { data } = useSWR<BucketUsage[]>(
-    `/api/usage-buckets?granularity=${granularity}&period=${period}`,
+    `/api/usage-buckets?provider=${provider}&granularity=${granularity}&period=${period}`,
     fetcher,
     { refreshInterval: 30_000, keepPreviousData: true }
   );

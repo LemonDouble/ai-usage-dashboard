@@ -53,10 +53,16 @@ function WindowRow({ label, window }: { label: string; window: RateLimitWindow |
   );
 }
 
+// 이번 주기에 한 번도 쓰지 않은 한도는 초기화 시각이 없습니다 (키오스크 위젯과 같은 기준).
+function isUnused(window: RateLimitWindow | null): boolean {
+  return !window || (window.utilization === 0 && window.resetsAt === null);
+}
+
 function ProviderCard({ provider }: { provider: ProviderRateLimits }) {
   const highestPct = Math.max(provider.fiveHour?.utilization ?? 0, provider.weekly?.utilization ?? 0);
+  const dimmed = provider.observedAt !== null && isUnused(provider.fiveHour) && isUnused(provider.weekly);
   return (
-    <div className={`bg-card border border-border border-l-2 ${accentBorder(highestPct)} rounded-xl p-3 flex flex-col gap-2`}>
+    <div className={`bg-card border border-border border-l-2 ${accentBorder(highestPct)} rounded-xl p-3 flex flex-col gap-2 ${dimmed ? 'opacity-50' : ''}`}>
       <span className="text-xs font-semibold text-foreground">{provider.name}</span>
       {provider.observedAt ? (
         <>

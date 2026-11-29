@@ -1,3 +1,5 @@
+export type Provider = 'claude' | 'codex' | 'antigravity';
+
 export interface TokenUsage {
   inputTokens: number;
   outputTokens: number;
@@ -5,6 +7,8 @@ export interface TokenUsage {
   cacheReadTokens: number;
   totalTokens: number;
   totalCost: number;
+  /** 생성한 이미지 수 (Codex 이미지 생성만 해당) */
+  imageCount: number;
 }
 
 export interface SessionUsage extends TokenUsage {
@@ -25,7 +29,7 @@ export interface BucketUsage extends TokenUsage {
 export interface UnknownModelUsage {
   model: string;
   records: number;
-  /** FALLBACK_PRICING(Sonnet 단가) 기준 추정치 */
+  /** 서비스별 폴백 단가로 계산한 추정치 */
   estimatedCost: number;
 }
 

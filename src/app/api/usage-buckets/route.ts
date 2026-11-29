@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBucketedUsage } from '@/lib/parser';
+import { getBucketedUsage } from '@/lib/usage/aggregate';
 import { Granularity, BucketPeriod } from '@/types';
 import { PERIODS_BY_GRANULARITY, DEFAULT_PERIOD } from '@/lib/buckets';
+import { parseProvider } from '@/lib/providers';
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
     const period: BucketPeriod =
       p && PERIODS_BY_GRANULARITY[granularity].includes(p) ? p : DEFAULT_PERIOD[granularity];
 
-    const data = await getBucketedUsage(granularity, period);
+    const data = await getBucketedUsage(parseProvider(sp.get('provider')), granularity, period);
     return NextResponse.json(data);
   } catch (error) {
     console.error('Failed to get bucketed usage:', error);
