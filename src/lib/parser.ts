@@ -13,6 +13,7 @@ type ModelPricing = { input: number; output: number; cacheCreate: number; cacheR
 // Haiku 5.5는 요청의 프롬프트(입력 + 캐시 쓰기/읽기)가 100K 토큰을 넘으면 요청 전체에 상위 단가 적용
 const LONG_PROMPT_THRESHOLD = 100_000;
 
+const FABLE_5_2_TIER: ModelPricing = { input: 8.0,  output: 40.0, cacheCreate: 10.0,  cacheRead: 0.2  };
 const FABLE_5_1_TIER: ModelPricing = { input: 10.0, output: 50.0, cacheCreate: 12.5,  cacheRead: 0.25 };
 const FABLE_5_TIER: ModelPricing   = { input: 10.0, output: 50.0, cacheCreate: 12.5,  cacheRead: 1.0  };
 const OPUS_5_5_TIER: ModelPricing  = { input: 4.0,  output: 20.0, cacheCreate: 5.0,   cacheRead: 0.2  };
@@ -28,6 +29,8 @@ const HAIKU_5_5_TIER: ModelPricing = {
 const HAIKU_4_5_TIER: ModelPricing = { input: 1.0,  output: 5.0,  cacheCreate: 1.25,  cacheRead: 0.1  };
 
 const PRICING: Record<string, ModelPricing> = {
+  'fable-5-2':  FABLE_5_2_TIER,
+  'mythos-5-2': FABLE_5_2_TIER,
   'fable-5-1':  FABLE_5_1_TIER,
   'mythos-5-1': FABLE_5_1_TIER,
   'fable-5':    FABLE_5_TIER,
