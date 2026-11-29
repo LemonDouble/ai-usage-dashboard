@@ -35,7 +35,9 @@ export const IMAGE_FAMILY = '이미지 생성';
 const CODEX_PATH = process.env.CODEX_PATH || path.join(os.homedir(), '.codex');
 const SESSIONS_PATH = path.join(CODEX_PATH, 'sessions');
 const IMAGES_PATH = path.join(CODEX_PATH, 'generated_images');
-// 이미지 스킬 등이 만든 임시 작업 폴더는 프로젝트 하나로 묶습니다.
+// gpt-image 스킬(codex_image.sh)은 /tmp/codex-image<호출한 프로젝트 경로>/<실행별 폴더>에서 Codex를 실행합니다.
+const IMAGE_SKILL_ROOT = '/tmp/codex-image';
+// 그 밖의 임시 작업 폴더는 프로젝트 하나로 묶습니다.
 const TEMP_PROJECT_PATH = os.tmpdir();
 
 // 필요한 이벤트만 JSON으로 파싱합니다. 이미지 원본이 든 수 MB짜리 줄은 앞부분만 보고 건너뜁니다.
@@ -73,6 +75,7 @@ function walkFiles(dir: string, matches: (name: string) => boolean, found: strin
 }
 
 function projectPathOf(cwd: string): string {
+  if (cwd.startsWith(IMAGE_SKILL_ROOT + '/')) return path.dirname(cwd.slice(IMAGE_SKILL_ROOT.length));
   return cwd.startsWith(TEMP_PROJECT_PATH + '/') ? TEMP_PROJECT_PATH : cwd;
 }
 
@@ -172,8 +175,8 @@ function mergeRecords(records: ParsedRecord[]): ParsedRecord[] {
 
 export const codexSource: RecordSource = {
   name: 'codex-records',
-  // v2: codex-auto-review를 gpt-6-sol 단가로 명시
-  cacheVersion: 2,
+  // v3: gpt-image 스킬의 작업 폴더를 호출한 프로젝트로 연결
+  cacheVersion: 3,
   findFiles: async () => [
     ...walkFiles(SESSIONS_PATH, (name) => name.endsWith('.jsonl')),
     ...walkFiles(IMAGES_PATH, (name) => name.endsWith('.png')),
