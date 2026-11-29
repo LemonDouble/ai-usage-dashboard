@@ -2,22 +2,12 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { execFile } from 'child_process';
-import { RateLimits, RateLimitWindow } from '@/types';
+import { RateLimitWindow, RateLimitWindows } from '@/types';
+import { cachedSource } from './cachedSource';
 
 const API_URL = 'https://api.anthropic.com/api/oauth/usage';
 const API_TIMEOUT_MS = 5_000;
-const CACHE_TTL_MS = 60_000;
-const NEG_CACHE_TTL_MS = 30_000;
-const STALE_FALLBACK_MS = 60 * 60_000;
-
-interface CacheEntry {
-  at: number;
-  data: RateLimits | null;
-  isError: boolean;
-}
-
-let cache: CacheEntry | null = null;
-let inflight: Promise<RateLimits | null> | null = null;
+const REFRESH_MS = 60_000;
 
 interface CredCache { token: string | null; mtimeMs: number }
 let credCache: CredCache | null = null;
@@ -47,12 +37,11 @@ function parseWindow(raw: unknown): RateLimitWindow | null {
   };
 }
 
-function parseResponse(data: unknown): RateLimits {
+function parseResponse(data: unknown): RateLimitWindows {
   const d = (data ?? {}) as Record<string, unknown>;
   return {
     fiveHour: parseWindow(d.five_hour),
-    sevenDay: parseWindow(d.seven_day),
-    sevenDaySonnet: parseWindow(d.seven_day_sonnet),
+    weekly: parseWindow(d.seven_day),
   };
 }
 
@@ -108,7 +97,7 @@ async function fetchViaCurl(token: string): Promise<{ ok: boolean; status: numbe
   });
 }
 
-async function fetchFromApi(token: string): Promise<RateLimits | null> {
+async function fetchFromApi(token: string): Promise<RateLimitWindows | null> {
   try {
     let res = await fetchViaNode(token);
 
@@ -137,39 +126,7 @@ async function fetchFromApi(token: string): Promise<RateLimits | null> {
   }
 }
 
-async function doFetch(): Promise<RateLimits | null> {
+export const getClaudeRateLimits = cachedSource(async () => {
   const token = await readOAuthToken();
-  if (!token) {
-    cache = { at: Date.now(), data: null, isError: true };
-    return null;
-  }
-
-  const data = await fetchFromApi(token);
-  if (data) {
-    cache = { at: Date.now(), data, isError: false };
-    return data;
-  }
-
-  // Failure: set negative cache, but keep returning stale data if recent enough
-  const stale = cache;
-  cache = { at: Date.now(), data: null, isError: true };
-  if (stale && !stale.isError && Date.now() - stale.at < STALE_FALLBACK_MS) {
-    return stale.data;
-  }
-  return null;
-}
-
-export async function getRateLimits(): Promise<RateLimits | null> {
-  if (cache) {
-    const age = Date.now() - cache.at;
-    const ttl = cache.isError ? NEG_CACHE_TTL_MS : CACHE_TTL_MS;
-    if (age < ttl) {
-      if (cache.isError && cache.data === null) return null;
-      return cache.data;
-    }
-  }
-
-  if (inflight) return inflight;
-  inflight = doFetch().finally(() => { inflight = null; });
-  return inflight;
-}
+  return token ? fetchFromApi(token) : null;
+}, REFRESH_MS);

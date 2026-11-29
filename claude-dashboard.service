@@ -1,0 +1,14 @@
+[Unit]
+Description=Claude Dashboard
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/projects/workspace/desktop/claude-dashboard
+# agy(~/.local/bin)와 pnpm을 찾을 수 있어야 하고, node는 nvm 기본 버전을 씁니다.
+Environment=PATH=%h/.local/bin:%h/.local/share/pnpm:/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/bash -c '. "$HOME/.nvm/nvm.sh" && exec pnpm start --port 50000'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

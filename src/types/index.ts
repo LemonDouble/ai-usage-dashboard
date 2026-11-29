@@ -49,9 +49,13 @@ export interface RateLimitWindow {
   resetsAt: string | null; // ISO 8601
 }
 
-export interface RateLimits {
+export interface RateLimitWindows {
   fiveHour: RateLimitWindow | null;
-  sevenDay: RateLimitWindow | null;
-  sevenDaySonnet: RateLimitWindow | null;
-  error?: string;
+  weekly: RateLimitWindow | null;
+}
+
+export interface ProviderRateLimits extends RateLimitWindows {
+  name: string;
+  /** 값을 마지막으로 받아 온 시각(ISO 8601). null이면 조회 실패 */
+  observedAt: string | null;
 }

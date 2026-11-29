@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { RateLimits, RateLimitWindow } from '@/types';
+import { ProviderRateLimits, RateLimitWindow } from '@/types';
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -29,75 +29,64 @@ function accentBorder(pct: number): string {
   return 'border-l-primary';
 }
 
-interface CardProps {
-  label: string;
-  window: RateLimitWindow;
-}
-
-function RateLimitCard({ label, window }: CardProps) {
+function WindowRow({ label, window }: { label: string; window: RateLimitWindow | null }) {
+  if (!window) {
+    return (
+      <div className="flex items-baseline justify-between text-xs text-muted-foreground/70">
+        <span>{label}</span>
+        <span className="font-mono">–</span>
+      </div>
+    );
+  }
   const pct = Math.round(window.utilization);
   return (
-    <div
-      className={`bg-card border border-border border-l-2 ${accentBorder(pct)} rounded-xl p-3 flex flex-col gap-1.5`}
-    >
+    <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <span className="text-base font-semibold font-mono text-foreground leading-none">{pct}%</span>
+        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-sm font-semibold font-mono text-foreground leading-none">{pct}%</span>
       </div>
       <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-        <div
-          className={`h-full ${barColor(pct)} transition-all`}
-          style={{ width: `${Math.min(pct, 100)}%` }}
-        />
+        <div className={`h-full ${barColor(pct)} transition-all`} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
-      <div className="text-xs text-muted-foreground/70 font-mono">
-        {formatResetCountdown(window.resetsAt)}
-      </div>
+      <div className="text-xs text-muted-foreground/70 font-mono">{formatResetCountdown(window.resetsAt)}</div>
+    </div>
+  );
+}
+
+function ProviderCard({ provider }: { provider: ProviderRateLimits }) {
+  const highestPct = Math.max(provider.fiveHour?.utilization ?? 0, provider.weekly?.utilization ?? 0);
+  return (
+    <div className={`bg-card border border-border border-l-2 ${accentBorder(highestPct)} rounded-xl p-3 flex flex-col gap-2`}>
+      <span className="text-xs font-semibold text-foreground">{provider.name}</span>
+      {provider.observedAt ? (
+        <>
+          <WindowRow label="5시간 한도" window={provider.fiveHour} />
+          <WindowRow label="주간 한도" window={provider.weekly} />
+        </>
+      ) : (
+        <span className="text-xs text-muted-foreground">사용 한도를 불러올 수 없습니다.</span>
+      )}
     </div>
   );
 }
 
 export function RateLimitWidgets() {
-  const { data, isLoading } = useSWR<RateLimits>('/api/rate-limits', fetcher, {
+  const { data, isLoading } = useSWR<ProviderRateLimits[]>('/api/rate-limits', fetcher, {
     refreshInterval: 60_000,
   });
 
-  if (isLoading) {
+  if (isLoading || !data) {
     return (
       <div className="bg-card border border-border rounded-xl p-3 text-xs text-muted-foreground">
-        사용 한도 불러오는 중…
-      </div>
-    );
-  }
-
-  if (!data || data.error) {
-    return (
-      <div className="bg-card border border-border rounded-xl p-3 text-xs text-muted-foreground">
-        사용 한도를 불러올 수 없습니다. <code className="font-mono text-foreground">~/.claude/.credentials.json</code>에 OAuth 토큰이 있는지 확인해주세요.
-      </div>
-    );
-  }
-
-  const windows: Array<[string, RateLimitWindow | null]> = [
-    ['5시간 한도', data.fiveHour],
-    ['7일 한도', data.sevenDay],
-    ['7일 Sonnet 한도', data.sevenDaySonnet],
-  ];
-
-  const present = windows.filter((w): w is [string, RateLimitWindow] => w[1] !== null);
-
-  if (present.length === 0) {
-    return (
-      <div className="bg-card border border-border rounded-xl p-3 text-xs text-muted-foreground">
-        사용 한도 데이터 없음
+        {isLoading ? '사용 한도 불러오는 중…' : '사용 한도를 불러올 수 없습니다.'}
       </div>
     );
   }
 
   return (
-    <div className={`grid gap-3 grid-cols-${present.length}`} style={{ gridTemplateColumns: `repeat(${present.length}, minmax(0, 1fr))` }}>
-      {present.map(([label, w]) => (
-        <RateLimitCard key={label} label={label} window={w} />
+    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}>
+      {data.map((provider) => (
+        <ProviderCard key={provider.name} provider={provider} />
       ))}
     </div>
   );
