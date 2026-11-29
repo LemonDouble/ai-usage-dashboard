@@ -11,6 +11,9 @@ import { SettingsDialog } from '@/components/SettingsDialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const SELECTED_TAB_KEY = 'ai-usage-dashboard-tab';
+// 다른 토글(비용/토큰/누적 등)과 같이 선택된 탭을 프라이머리로 표시. shadcn 탭의 다크 모드 선택 스타일도 덮어씀
+const SELECTED_TAB_CLASS =
+  'px-3 data-active:bg-primary data-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground dark:data-active:border-transparent';
 
 function LastUpdated({ ts }: { ts: number }) {
   return (
@@ -56,7 +59,7 @@ function DashboardInner() {
           <div className="flex items-center justify-between shrink-0">
             <TabsList>
               {PROVIDERS.map((provider) => (
-                <TabsTrigger key={provider.id} value={provider.id} className="px-3">{provider.label}</TabsTrigger>
+                <TabsTrigger key={provider.id} value={provider.id} className={SELECTED_TAB_CLASS}>{provider.label}</TabsTrigger>
               ))}
             </TabsList>
             {selected.estimatedCost && (
