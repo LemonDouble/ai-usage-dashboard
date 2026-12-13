@@ -18,9 +18,12 @@ const GPT_6_SOL: CodexModelPricing = { input: 2, cachedInput: 0.2, output: 10, l
 const PRICING: Record<string, CodexModelPricing> = {
   'gpt-6-astra':   { input: 10, cachedInput: 1,   output: 50, longContext: { input: 20, cachedInput: 2,   output: 75 } },
   'gpt-6.2-astra': { input: 8,  cachedInput: 0.4, output: 40, longContext: { input: 16, cachedInput: 0.8, output: 60 } },
+  'gpt-6.3-astra': { input: 8,  cachedInput: 0.4, output: 40, longContext: { input: 16, cachedInput: 0.8, output: 60 } },
   'gpt-6-sol':     GPT_6_SOL,
   'gpt-6.1-sol':   { input: 2,  cachedInput: 0.1, output: 10, longContext: { input: 4,  cachedInput: 0.2, output: 15 } },
   'gpt-6.2-sol':   { input: 2,  cachedInput: 0.1, output: 10, longContext: { input: 4,  cachedInput: 0.2, output: 15 } },
+  'gpt-6.1-terra': { input: 1,  cachedInput: 0.05, output: 5, longContext: { input: 2,  cachedInput: 0.1,  output: 7.5 } },
+  'gpt-6-luna':    { input: 0.1, cachedInput: 0.01, output: 0.5, longContext: { input: 0.2, cachedInput: 0.02, output: 0.75 } },
   // Codex 전용 리뷰 모델은 가격표에 없어서 gpt-6-sol 단가로 어림
   'codex-auto-review': GPT_6_SOL,
 };
@@ -175,8 +178,8 @@ function mergeRecords(records: ParsedRecord[]): ParsedRecord[] {
 
 export const codexSource: RecordSource = {
   name: 'codex-records',
-  // v3: gpt-image 스킬의 작업 폴더를 호출한 프로젝트로 연결
-  cacheVersion: 3,
+  // v4: gpt-6.3-astra·gpt-6.1-terra·gpt-6-luna 단가
+  cacheVersion: 4,
   findFiles: async () => [
     ...walkFiles(SESSIONS_PATH, (name) => name.endsWith('.jsonl')),
     ...walkFiles(IMAGES_PATH, (name) => name.endsWith('.png')),
