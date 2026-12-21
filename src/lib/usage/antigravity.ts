@@ -119,7 +119,8 @@ function normalizeModel(model: string): string {
     .replace(/\s*\(.*\)$/, '')
     .replace(/\s+/g, '-')
     .replace(/-(low|medium|high|xhigh|max)$/, '')
-    .replace(/-(trial|tiered)$/, '');
+    // '-b'는 agy가 'Gemini 4 Neon'으로 표시하는 서빙 변형이라 같은 모델로 합칩니다.
+    .replace(/-(trial|tiered|b)$/, '');
   // Claude 단가표는 버전을 'opus-5-5'처럼 하이픈으로 씁니다. Gemini는 'gemini-3.8-flash'처럼 점을 그대로 둡니다.
   return normalized.startsWith('claude-') ? normalized.replace(/\./g, '-') : normalized;
 }
@@ -219,8 +220,8 @@ async function conversationSignature(file: string): Promise<string> {
 
 export const antigravitySource: RecordSource = {
   name: 'antigravity-records',
-  // v3: -trial·-tiered 접미사를 떼고 단가 매칭 (생각 수준 접미사 뒤에 오는 경우 포함)
-  cacheVersion: 3,
+  // v4: -trial·-tiered·-b 접미사를 떼고 단가 매칭 (생각 수준 접미사 뒤에 오는 경우 포함)
+  cacheVersion: 4,
   findFiles: async () => {
     try {
       return (await fs.promises.readdir(CONVERSATIONS_PATH))
