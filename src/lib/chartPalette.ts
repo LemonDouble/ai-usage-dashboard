@@ -63,16 +63,18 @@ export const SERIES_COLORS = [
 
 /**
  * 모델명 → 색 매핑 (엔티티 고정 — 시리즈 수가 바뀌어도 색이 따라가지 않도록).
- * 상시 공존하는 현세대 4종(fable-5.2/opus-5.5/sonnet-5.5/haiku-5.5)은 all-pairs 검증을 통과한
+ * 상시 공존하는 현세대 4종(fable-5.2/opus-5.6/sonnet-5.6/haiku-5.5)은 all-pairs 검증을 통과한
  * gold/blue/magenta/green 4색 조합에 배정. 구세대는 잔여 슬롯을 공유, 3.x는 기본 그레이.
  * Codex·Antigravity 모델은 탭이 달라 Claude와 함께 보이지 않으므로 같은 팔레트를 다시 씁니다.
  */
 export const MODEL_COLORS: Record<string, string> = {
   'claude-fable-5-2': CHART.gold,
   'claude-fable-5-1': CHART.orange,
-  'claude-opus-5-5': CHART.blue,
-  'claude-sonnet-5-5': CHART.magenta,
+  'claude-opus-5-6': CHART.blue,
+  'claude-sonnet-5-6': CHART.magenta,
   'claude-haiku-5-5': CHART.green,
+  'claude-opus-5-5': CHART.aqua,
+  'claude-sonnet-5-5': CHART.coral,
   'claude-sonnet-5': CHART.aqua,
   'claude-haiku-4-5': CHART.coral,
   'claude-opus-5': CHART.coral,

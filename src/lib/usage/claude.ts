@@ -34,8 +34,10 @@ const PRICING: Record<string, ModelPricing> = {
   'mythos-5-1': FABLE_5_1_TIER,
   'fable-5':    FABLE_5_TIER,
   'mythos-5':   FABLE_5_TIER,
+  'opus-5-6':   OPUS_5_5_TIER,
   'opus-5-5':   OPUS_5_5_TIER,
   'opus-5':     OPUS_TIER,
+  'sonnet-5-6': SONNET_5_5_TIER,
   'sonnet-5-5': SONNET_5_5_TIER,
   'sonnet-5':   SONNET_5_TIER,
   'opus-4-8':   OPUS_TIER,
@@ -280,7 +282,8 @@ export const claudeSource: RecordSource = {
   name: 'claude-records',
   // 단가 테이블/레코드 스키마 변경 시 bump — 캐시된 totalCost/family/projectPath가 구버전으로 남는 것을 방지
   // v10: 공통 레코드 저장소로 이동 (캐시 형식 변경) + imageCount 추가 + Fable·Mythos 5.2 단가
-  cacheVersion: 10,
+  // v11: Opus·Sonnet 5.6 단가
+  cacheVersion: 11,
   findFiles: async () => findJsonlFiles(getClaudePath()),
   parseFile: (file) => parseFile(file, getClaudePath()),
   merge: dedupeRecords,
