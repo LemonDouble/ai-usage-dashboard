@@ -88,9 +88,9 @@ CLAUDE_PATH=/path/to/.claude CODEX_PATH=/path/to/.codex ANTIGRAVITY_PATH=/path/t
   | Codex | `~/.codex/sessions/**/*.jsonl`의 `token_usage_record`, `~/.codex/generated_images/**/*.png` | 응답 (`response_id`로 중복 제거), 이미지 파일 1장 | `turn_context`의 `cwd`, 임시 폴더는 하나로 묶음 |
   | Antigravity | `~/.gemini/antigravity-cli/conversations/*.db`의 `gen_metadata` | 모델 호출 | 기록에 없음 |
 
-- Codex 세션 기록은 Codex가 오래된 것을 정리해서 텍스트 토큰은 남아 있는 기간만 집계됩니다. 이미지는 파일이 남아 있는 한 집계되고, 세션 기록이 없는 이미지는 "프로젝트 정보 없음"으로 묶입니다.
+- 한 번 집계한 기록은 원본 파일이 지워져도 유지됩니다. 집계하기 전에 지워진 기록은 포함되지 않고, 세션 기록이 없는 Codex 이미지는 "프로젝트 정보 없음"으로 묶입니다.
 - Antigravity 대화 DB는 공개되지 않은 protobuf 형식입니다. 필드 번호는 [codetok의 매핑](https://github.com/Miss-you/codetok/pull/64)을 따랐고, 실행 중인 `agy`와 충돌하지 않도록 DB를 임시 폴더에 복사해서 읽습니다.
-- 서비스별 파싱 결과는 파일 단위로 `CACHE_DIR`(기본 `/tmp/ai-usage-dashboard-cache`)에 저장하고, 바뀐 파일만 다시 읽습니다. Codex 기록은 이미지 원본이 들어 있어 수 GB라서 첫 조회에 수십 초가 걸립니다.
+- 서비스별 파싱 결과는 파일 단위로 `DATA_DIR`(기본 `~/.local/share/ai-usage-dashboard`)에 저장하고, 바뀐 파일만 다시 읽습니다. 원본이 지워진 기록은 이 폴더에만 남으므로 삭제하면 복구할 수 없습니다. Codex 기록은 이미지 원본이 들어 있어 수 GB라서 첫 조회에 수십 초가 걸립니다.
 - **프로젝트별 분포**는 비용 기준 상위 8개만 표시하고, 9번째부터는 "기타 (N개)"로 묶입니다.
 - 프로젝트명에서 홈 디렉터리 prefix와 `CLAUDE_REPO_PREFIX`(기본 `repo-`)가 자동 제거됩니다.
 - **누적 차트**는 기울기가 가장 가파른 지점(최고 지출일)에 기준선이 표시됩니다.
@@ -135,7 +135,7 @@ CLAUDE_PATH=/path/to/.claude CODEX_PATH=/path/to/.codex ANTIGRAVITY_PATH=/path/t
 | `CLAUDE_PATH` | `~/.claude` | Claude 데이터 루트 경로 |
 | `CODEX_PATH` | `~/.codex` | Codex 데이터 루트 경로 |
 | `ANTIGRAVITY_PATH` | `~/.gemini/antigravity-cli` | Antigravity CLI 데이터 루트 경로 |
-| `CACHE_DIR` | `/tmp/ai-usage-dashboard-cache` | 파일별 파싱 결과 캐시 위치 |
+| `DATA_DIR` | `~/.local/share/ai-usage-dashboard` | 파일별 파싱 결과 저장 위치 |
 | `CLAUDE_REPO_PREFIX` | `repo-` | 프로젝트명에서 제거할 추가 prefix |
 
 ### localStorage
